@@ -1,26 +1,82 @@
 @import "tailwindcss";
 
+@theme {
+  --color-primary: var(--color-primary);
+  --color-secondary: #8C6B4A;
+  --color-accent: #A97142;
+  
+  --color-bg-primary: var(--bg-primary);
+  --color-bg-secondary: var(--bg-secondary);
+  --color-text-primary: var(--text-primary);
+  
+  /* Bind Tailwind's font-sans and font-serif to our dynamic variable */
+  --font-sans: var(--font-body);
+  --font-serif: var(--font-body);
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Default Dark Theme (Drip) */
+  --bg-primary: #2B1810; /* Deep Espresso */
+  --bg-secondary: #1F110B; /* Darker Roastery/Footer */
+  --text-primary: #ffffff;
+  --color-primary: #2B1810;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+:root.light {
+  /* Light Theme (Flat White) */
+  --bg-primary: #FDFBF7; /* Main Light BG */
+  --bg-secondary: #F5E6D3; /* Secondary Light BG */
+  --text-primary: #2B1810;
+  --color-primary: #FDFBF7;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  transition: background-color 0.5s ease, color 0.5s ease;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+
+  /* Default Font (English) */
+  --font-body: var(--font-plus-jakarta);
+  font-family: var(--font-body);
+}
+
+/* Arabic Locale Override */
+html[lang="ar"] body {
+  --font-body: var(--font-custom);
+}
+
+/* Image Utilities */
+.img-submerge {
+  mask-image: linear-gradient(to bottom, black 80%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, black 80%, transparent 100%);
+}
+
+.img-submerge-top {
+  mask-image: linear-gradient(to top, black 80%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to top, black 80%, transparent 100%);
+}
+
+.img-sharp {
+  filter: contrast(1.1) brightness(0.95) saturate(1.1);
+}
+
+.text-shadow-sm {
+  text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+}
+
+.text-shadow-strong {
+  text-shadow: 0 2px 4px rgba(0,0,0,0.9);
+}
+
+.backface-hidden {
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
 }

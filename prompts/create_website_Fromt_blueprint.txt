@@ -1,0 +1,31 @@
+
+
+using the above blueprint, please create a website using next js in one page only, but you can put each components in the component folder.
+create the website with amazing animations and modern look , with also animations on scroll and parallax effects using Locomotive Scroll , 
+make it modern, unique, and has the wow factor, need something very modern designed.
+For assets we will provide out assets in the public folder you just name them and provide fallbacks for them incase they dont exist.
+For the website background use minor gradient shadings for modern sleek look.
+
+For the website logo, use logo.svg and it will be placed in the public folder, also for the favicon it will be favicon.png and be placed in the public folder.
+
+all images are inside the public folder, with no sub folders all images directly in the public folder.
+
+The primary color hexcode is : 381E13
+the language locales that it should support are : ar and en.
+for font use : IBM Plex Sans Arabic from google.
+
+Make the website dark theme that suits coffee websites and the primary color we have.
+
+use the following libraries when needed for this website:
+Tailwind CSS
+Framer Motion
+Locomotive Scroll
+Lucide React
+Next SEO
+axios
+
+reference website design : 
+
+
+
+
