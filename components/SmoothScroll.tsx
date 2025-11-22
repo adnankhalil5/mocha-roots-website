@@ -46,7 +46,7 @@ export default function SmoothScroll({ children, navbar }: SmoothScrollProps) {
   return (
     <ScrollContext.Provider value={{ scroll: lenis }}>
       {navbar}
-      <div className="min-h-screen w-full bg-[var(--bg-primary)] text-[var(--text-primary)] relative">
+      <div className="min-h-screen w-full bg-[var(--bg-primary)] text-[var(--text-primary)] relative overflow-x-hidden">
         {children}
       </div>
     </ScrollContext.Provider>

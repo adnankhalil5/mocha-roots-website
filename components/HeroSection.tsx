@@ -1,5 +1,5 @@
 "use client";
-import { useRef } from "react";
+import { useRef, useState, useEffect } from "react";
 import Image from "next/image";
 import {
   motion,
@@ -7,7 +7,6 @@ import {
   useTransform,
   useMotionValueEvent,
 } from "framer-motion";
-import { useState } from "react";
 import { ArrowUp } from "lucide-react";
 import { Button } from "./ui/Button";
 import { useScroll as useLenisScroll } from "./SmoothScroll";
@@ -21,6 +20,17 @@ export default function HeroSection() {
   const { t } = useLanguage();
   const { theme } = useTheme();
   const [isVisible, setIsVisible] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+
+    checkMobile();
+    window.addEventListener("resize", checkMobile);
+    return () => window.removeEventListener("resize", checkMobile);
+  }, []);
 
   const { scrollYProgress } = useFramerScroll({
     target: containerRef,
@@ -45,7 +55,9 @@ export default function HeroSection() {
 
   // Parallax effect for the cloud
   // Moves up to create a parallax effect where it moves faster than the scroll
-  const cloudY = useTransform(scrollYProgress, [0, 1], ["0%", "-60%"]);
+  const cloudYDesktop = useTransform(scrollYProgress, [0, 1], ["0%", "-60%"]);
+  const cloudYMobile = useTransform(scrollYProgress, [0, 1], ["0%", "-20%"]);
+  const cloudY = isMobile ? cloudYMobile : cloudYDesktop;
 
   const isLight = theme === "light";
 
