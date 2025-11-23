@@ -177,7 +177,7 @@ export default function HeroSection() {
           </Button>
           <Button
             variant="outline"
-            onClick={() => window.open("https://shop.mocharoots.ae", "_blank")}
+            onClick={() => window.open("https://shop.mokharoots.ae", "_blank")}
             className={`px-6 sm:px-8 py-3 sm:py-4 text-base sm:text-lg rounded-full backdrop-blur-sm transition-all duration-300 w-full sm:w-auto ${outlineBtnClass}`}
           >
             {t.hero.ctaShop}

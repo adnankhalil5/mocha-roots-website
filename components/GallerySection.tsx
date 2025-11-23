@@ -126,7 +126,7 @@ export default function GallerySection({ images = [] }: GallerySectionProps) {
                              onError={(e) => {
                                 const target = e.currentTarget;
                                 if (!target.src.includes('placehold.co')) {
-                                    target.src = `https://placehold.co/600x800/2B1810/FFFFFF?text=Mocha+${originalIndex+1}`;
+                                    target.src = `https://placehold.co/600x800/2B1810/FFFFFF?text=Mokha+${originalIndex+1}`;
                                 }
                             }}
                         />
