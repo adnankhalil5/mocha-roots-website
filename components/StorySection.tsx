@@ -5,8 +5,15 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import { useLanguage } from "./LanguageProvider";
 import { useRef } from "react";
 
+const milestones = [
+  { year: "1450", label: "Mokha Port" },
+  { year: "2,600m", label: "Haraz Highlands" },
+  { year: "500+", label: "Years of Heritage" },
+  { year: "Dubai", label: "Our Home Today" },
+];
+
 export default function StorySection() {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const containerRef = useRef<HTMLElement>(null);
 
   const { scrollYProgress } = useScroll({
@@ -14,103 +21,127 @@ export default function StorySection() {
     offset: ["start end", "end start"],
   });
 
-  const imageY = useTransform(scrollYProgress, [0, 1], ["0%", "-20%"]);
-  const textY = useTransform(scrollYProgress, [0, 1], ["50px", "-50px"]);
+  const imageScale = useTransform(scrollYProgress, [0, 1], [1.12, 1]);
+  const overlayOpacity = useTransform(scrollYProgress, [0, 0.5, 1], [0.55, 0.45, 0.65]);
 
   return (
     <section
       ref={containerRef}
       id="story"
-      className="relative min-h-screen w-full bg-[#fdfbf7] overflow-hidden"
+      className="relative w-full overflow-hidden bg-[#0e0905]"
     >
-      <div className="max-w-7xl mx-auto px-6 md:px-12 lg:px-20 py-24 md:py-32">
-        <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
-          <motion.div style={{ y: textY }} className="order-2 lg:order-1">
-            <motion.div
-              initial={{ opacity: 0, y: 40 }}
+      {/* Full-bleed parallax image */}
+      <div className="relative h-screen min-h-[700px]">
+        <motion.div style={{ scale: imageScale }} className="absolute inset-0 origin-center">
+          <Image
+            src="/ourroots.jpg"
+            alt={t.story.imageAlt}
+            fill
+            className="object-cover"
+            sizes="100vw"
+            priority
+          />
+        </motion.div>
+
+        {/* Layered gradient overlays */}
+        <motion.div
+          style={{ opacity: overlayOpacity }}
+          className="absolute inset-0 bg-linear-to-b from-[#0e0905]/70 via-[#0e0905]/30 to-[#0e0905]"
+        />
+        <div className="absolute inset-0 bg-linear-to-r from-[#0e0905]/60 via-transparent to-transparent" />
+
+        {/* Top eyebrow */}
+        <motion.div
+          initial={{ opacity: 0, y: -20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+          className="absolute top-12 start-8 md:start-16 lg:start-24 flex items-center gap-3"
+        >
+          <span className="w-8 h-px bg-gold/70" />
+          <span className="text-[10px] md:text-[11px] font-medium tracking-[0.3em] uppercase text-gold/90">
+            {t.story.label}
+          </span>
+        </motion.div>
+
+        {/* Main content — bottom-left anchored */}
+        <div className="absolute bottom-0 left-0 right-0 px-8 md:px-16 lg:px-24 pb-16">
+          <div className="max-w-3xl">
+            <motion.h2
+              initial={{ opacity: 0, y: 60 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-100px" }}
-              transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-              className="space-y-8"
+              viewport={{ once: true, margin: "-80px" }}
+              transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
+              className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-serif leading-[0.95] tracking-tight text-white mb-8"
             >
-              <div>
-                <motion.div
-                  initial={{ opacity: 0, x: -20 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: 0.2, duration: 0.6 }}
-                  className="flex items-center gap-3 mb-5"
-                >
-                  <span className="w-8 h-px bg-[#8B4513]/60" />
-                  <span className="text-[10px] md:text-[11px] font-medium tracking-[0.25em] uppercase text-[#8B4513]/80">
-                    {t.story.label}
-                  </span>
-                </motion.div>
-                <h2 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-serif leading-[1.05] tracking-tight text-[#2b1810]">
-                  {t.story.title.split(" ")[0]}{" "}
-                  <span className="text-[#8B4513]">
-                    {t.story.title.split(" ").slice(1).join(" ")}
-                  </span>
-                </h2>
-              </div>
+              {t.story.title.split(".")[0]}.
+            </motion.h2>
 
-              <div className="space-y-6 text-[#2b1810]/60 text-base md:text-lg leading-relaxed">
-                <motion.p
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: 0.3, duration: 0.6 }}
-                >
-                  {t.story.p1}
-                </motion.p>
-                <motion.p
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: 0.4, duration: 0.6 }}
-                >
-                  {t.story.p2}
-                </motion.p>
-                <motion.p
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: 0.5, duration: 0.6 }}
-                >
-                  {t.story.p3}
-                </motion.p>
-              </div>
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.25, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+              className="grid sm:grid-cols-2 gap-x-12 gap-y-4 text-white/60 text-sm md:text-base leading-relaxed"
+            >
+              <p>{t.story.p1}</p>
+              <p>{t.story.p2}</p>
             </motion.div>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true, margin: "-100px" }}
-            transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
-            className="order-1 lg:order-2 relative"
-          >
-            <div className="relative aspect-[4/5] rounded-3xl overflow-hidden shadow-2xl shadow-[#2b1810]/20">
-              <motion.div style={{ y: imageY }} className="absolute w-full h-[125%] top-0 left-0">
-                <Image
-                  src="/ourroots.jpg"
-                  alt={t.story.imageAlt}
-                  fill
-                  className="object-cover"
-                  sizes="(max-width: 1024px) 100vw, 50vw"
-                  priority
-                />
-              </motion.div>
-              <div className="absolute inset-0 bg-linear-to-t from-[#2b1810]/15 to-transparent" />
-            </div>
-
-            <div className="absolute inset-0 -translate-x-3 translate-y-3 border border-[#8B4513]/15 rounded-3xl -z-10" />
-          </motion.div>
+          </div>
         </div>
       </div>
 
-      <div className="absolute top-1/4 right-0 w-96 h-96 rounded-full blur-3xl pointer-events-none bg-[#8B4513]/5" />
-      <div className="absolute bottom-1/4 left-0 w-64 h-64 rounded-full blur-3xl pointer-events-none bg-[#C69C6D]/5" />
+      {/* Milestone ticker bar */}
+      <div className="relative bg-[#0e0905] border-t border-white/8">
+        <div className="max-w-7xl mx-auto px-8 md:px-16 lg:px-24 py-10">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-0 md:divide-x md:divide-white/10">
+            {milestones.map((m, i) => (
+              <motion.div
+                key={i}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.1, duration: 0.6 }}
+                className="md:px-10 flex flex-col items-center"
+              >
+                <div className="text-3xl md:text-4xl font-serif text-gold mb-1">{m.year}</div>
+                <div className="text-[10px] uppercase tracking-[0.2em] text-white/40">{m.label}</div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+
+        {/* Story body text in a side panel */}
+        <div className="border-t border-white/8">
+          <div className="max-w-7xl mx-auto px-8 md:px-16 lg:px-24 py-14">
+            <div className="grid md:grid-cols-3 gap-8 md:gap-16">
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.7 }}
+                className="md:col-span-1"
+              >
+                <div className="text-[10px] uppercase tracking-[0.25em] text-gold/70 mb-3">{locale === 'ar' ? 'القصة الكاملة —' : '— The Full Story'}</div>
+                <p className="text-white/35 text-sm leading-relaxed">{t.story.p3}</p>
+              </motion.div>
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: 0.15, duration: 0.7 }}
+                className="md:col-span-2 flex items-center"
+              >
+                <blockquote className="border-s-2 border-gold/50 ps-6">
+                  <p className="text-white/70 text-lg md:text-xl font-serif leading-relaxed italic">
+                    "Every bean we roast carries that origin in its soul — the ancient port, the volcanic soil, the mountain air."
+                  </p>
+                </blockquote>
+              </motion.div>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
   );
 }
