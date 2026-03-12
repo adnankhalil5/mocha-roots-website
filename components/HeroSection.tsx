@@ -6,7 +6,7 @@ import {
   useScroll as useFramerScroll,
   useMotionValueEvent,
 } from "framer-motion";
-import { ArrowUp, ArrowDown } from "lucide-react";
+import { ArrowUp, ArrowDown, Volume2, VolumeX } from "lucide-react";
 import { useScroll as useLenisScroll } from "./SmoothScroll";
 import { useLanguage } from "./LanguageProvider";
 
@@ -17,6 +17,7 @@ export default function HeroSection() {
   const { t, locale } = useLanguage();
   const [isVisible, setIsVisible] = useState(false);
   const [videoLoaded, setVideoLoaded] = useState(false);
+  const [isMuted, setIsMuted] = useState(false);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -26,9 +27,16 @@ export default function HeroSection() {
     video.addEventListener("loadeddata", onData);
     // If already loaded (cached), show immediately
     if (video.readyState >= 2) setVideoLoaded(true);
-    video.play().catch(() => {
-      // Autoplay blocked — still show the poster/first frame
-    });
+    video.volume = 0.5;
+    video.play()
+      .then(() => {
+        // Unmute after autoplay succeeds
+        video.muted = false;
+      })
+      .catch(() => {
+        // Autoplay blocked — stay muted and reflect that in state
+        setIsMuted(true);
+      });
     return () => video.removeEventListener("loadeddata", onData);
   }, []);
 
@@ -60,6 +68,19 @@ export default function HeroSection() {
     }
   };
 
+  const toggleMute = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (isMuted) {
+      video.muted = false;
+      video.volume = 0.5;
+      setIsMuted(false);
+    } else {
+      video.muted = true;
+      setIsMuted(true);
+    }
+  };
+
   return (
     <section
       ref={containerRef}
@@ -79,6 +100,7 @@ export default function HeroSection() {
         playsInline
         preload="metadata"
         className={`absolute inset-0 w-full h-full object-cover z-[2] transition-opacity duration-700 ${videoLoaded ? "opacity-100" : "opacity-0"}`}
+        style={{ pointerEvents: "none" }}
       >
         <source src="/main_video.mp4" type="video/mp4" />
       </video>
@@ -231,6 +253,72 @@ export default function HeroSection() {
       >
         <ArrowUp size={20} />
       </motion.button>
+
+      {/* Floating Mute / Unmute Button */}
+      <motion.div
+        initial={{ opacity: 0, scale: 0.6 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ delay: 2, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+        className={`fixed z-100 top-28 ${
+          locale === 'ar' ? 'left-5 md:left-8' : 'right-5 md:right-8'
+        }`}
+      >
+        {/* Pulsing sound wave rings when unmuted */}
+        {!isMuted && (
+          <>
+            <motion.span
+              className="absolute inset-0 rounded-full border border-[#D4A574]/50"
+              animate={{ scale: [1, 1.75], opacity: [0.7, 0] }}
+              transition={{ duration: 1.6, repeat: Infinity, ease: "easeOut" }}
+            />
+            <motion.span
+              className="absolute inset-0 rounded-full border border-[#D4A574]/30"
+              animate={{ scale: [1, 2.3], opacity: [0.5, 0] }}
+              transition={{ duration: 1.6, repeat: Infinity, ease: "easeOut", delay: 0.45 }}
+            />
+          </>
+        )}
+
+        <button
+          onClick={toggleMute}
+          aria-label={isMuted ? "Unmute video" : "Mute video"}
+          className="group relative w-11 h-11 rounded-full flex items-center justify-center
+            bg-black/30 backdrop-blur-xl border border-white/12
+            hover:bg-black/50 hover:border-[#D4A574]/55
+            shadow-[0_8px_32px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.07)]
+            transition-all duration-300 hover:scale-110 active:scale-95 cursor-pointer"
+        >
+          {/* Hover inner glow */}
+          <span className="absolute inset-0 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300
+            shadow-[inset_0_0_14px_rgba(212,165,116,0.18)]" />
+
+          <motion.span
+            key={isMuted ? 'mx' : 'v2'}
+            initial={{ scale: 0.4, opacity: 0, rotate: -20 }}
+            animate={{ scale: 1, opacity: 1, rotate: 0 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            className="flex items-center justify-center"
+          >
+            {isMuted ? (
+              <VolumeX className="w-4 h-4 text-white/55 group-hover:text-white/80 transition-colors duration-300" />
+            ) : (
+              <Volume2 className="w-4 h-4 text-[#D4A574] group-hover:text-[#e8c285] transition-colors duration-300" />
+            )}
+          </motion.span>
+        </button>
+
+        {/* Label tooltip */}
+        <motion.span
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 2.4, duration: 0.6 }}
+          className={`absolute top-full mt-2 ${
+            locale === 'ar' ? 'right-0' : 'left-0'
+          } text-[9px] font-medium tracking-[0.18em] uppercase text-white/35 whitespace-nowrap pointer-events-none select-none`}
+        >
+          {isMuted ? (locale === 'ar' ? 'صوت مكتوم' : 'sound off') : (locale === 'ar' ? 'صوت مفعّل' : 'sound on')}
+        </motion.span>
+      </motion.div>
 
       <div className="absolute bottom-0 left-0 right-0 h-24 pointer-events-none bg-gradient-to-t from-[#1a0e08]/60 to-transparent z-10" />
     </section>
