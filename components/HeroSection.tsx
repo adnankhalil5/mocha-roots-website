@@ -1,35 +1,35 @@
 "use client";
+
 import { useRef, useState, useEffect } from "react";
-import Image from "next/image";
 import {
   motion,
   useScroll as useFramerScroll,
-  useTransform,
   useMotionValueEvent,
 } from "framer-motion";
-import { ArrowUp } from "lucide-react";
-import { Button } from "./ui/Button";
+import { ArrowUp, ArrowDown } from "lucide-react";
 import { useScroll as useLenisScroll } from "./SmoothScroll";
 import { useLanguage } from "./LanguageProvider";
-import { useTheme } from "./ThemeProvider";
-import Parallax from "./ui/Parallax";
 
 export default function HeroSection() {
   const containerRef = useRef<HTMLElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const { scroll } = useLenisScroll();
-  const { t } = useLanguage();
-  const { theme } = useTheme();
+  const { t, locale } = useLanguage();
   const [isVisible, setIsVisible] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
+  const [videoLoaded, setVideoLoaded] = useState(false);
 
   useEffect(() => {
-    const checkMobile = () => {
-      setIsMobile(window.innerWidth < 768);
-    };
-
-    checkMobile();
-    window.addEventListener("resize", checkMobile);
-    return () => window.removeEventListener("resize", checkMobile);
+    const video = videoRef.current;
+    if (!video) return;
+    // Show video as soon as first frame is available
+    const onData = () => setVideoLoaded(true);
+    video.addEventListener("loadeddata", onData);
+    // If already loaded (cached), show immediately
+    if (video.readyState >= 2) setVideoLoaded(true);
+    video.play().catch(() => {
+      // Autoplay blocked — still show the poster/first frame
+    });
+    return () => video.removeEventListener("loadeddata", onData);
   }, []);
 
   const { scrollYProgress } = useFramerScroll({
@@ -37,47 +37,11 @@ export default function HeroSection() {
     offset: ["start start", "end start"],
   });
 
-  useMotionValueEvent(scrollYProgress, "change", (latest) => {
-    // Logic to show button when scrolled down, maybe needs global scroll instead of hero scroll
-  });
-
-  // Global scroll check for the "Back to Top" button since hero scrollYProgress is only for the hero section
-  // We need a separate scroll tracker or use the global window scroll
   const { scrollYProgress: globalScroll } = useFramerScroll();
 
   useMotionValueEvent(globalScroll, "change", (latest) => {
-    if (latest > 0.1) {
-      setIsVisible(true);
-    } else {
-      setIsVisible(false);
-    }
+    setIsVisible(latest > 0.1);
   });
-
-  // Parallax effect for the cloud
-  // Moves up to create a parallax effect where it moves faster than the scroll
-  const cloudYDesktop = useTransform(scrollYProgress, [0, 1], ["0%", "-60%"]);
-  const cloudYMobile = useTransform(scrollYProgress, [0, 1], ["0%", "-20%"]);
-  const cloudY = isMobile ? cloudYMobile : cloudYDesktop;
-
-  const isLight = theme === "light";
-
-  // Styles adapt to theme:
-  // Dark Theme: Dark Overlay (Black) + White Text
-  // Light Theme: Light Overlay (Coffee White) + Dark Text
-  const overlayGradient = isLight
-    ? "bg-gradient-to-r rtl:bg-gradient-to-l from-[#F5E6D3]/95 via-[#F5E6D3]/60 to-transparent" // Changed from #FDFBF7 (white) to #F5E6D3 (coffee white/beige)
-    : "bg-gradient-to-r rtl:bg-gradient-to-l from-black/90 via-black/50 to-transparent";
-
-  const titleColor = isLight ? "text-[#2B1810]" : "text-white"; // Darker text for light theme
-  const subtitleColor = isLight ? "text-[#2B1810]" : "text-white"; // Increased contrast
-  const highlightColor = isLight ? "text-[#A97142]" : "text-[#E6C698]"; // Darker gold for light theme
-  const scrollColor = isLight ? "text-[#2B1810]/80" : "text-white/70";
-  const scrollLineGradient = isLight ? "from-[#2B1810]" : "from-white/80";
-
-  // Button Styles for Light Theme
-  const outlineBtnClass = isLight
-    ? "border-[#2B1810] bg-[#FDFBF7]/10 text-[#2B1810] hover:bg-[#2B1810] hover:text-white"
-    : "border-white bg-black/10 text-white hover:bg-white hover:text-[#2B1810]";
 
   const scrollTo = (id: string) => {
     const target = document.getElementById(id);
@@ -96,135 +60,164 @@ export default function HeroSection() {
     }
   };
 
-  // Check if scrolled past 100px to show button
-  const showScrollTop = useTransform(scrollYProgress, [0, 0.1], [0, 1]);
-
   return (
     <section
       ref={containerRef}
-      className="relative h-screen w-full flex items-center justify-start bg-[var(--bg-primary)] z-50"
+      className="relative min-h-screen w-full flex items-center justify-center overflow-hidden bg-[#1a0e08]"
     >
-      {/* Background with Parallax */}
-      <Parallax
-        className="absolute inset-0 z-0 bg-[var(--bg-primary)] backface-hidden"
-        speed={0.2}
-        isBackground
+      {/* Fallback background while video loads */}
+      {!videoLoaded && (
+        <div className="absolute inset-0 bg-gradient-to-br from-[#1a0e08] via-[#2b1810] to-[#1a0e08] z-[1]" />
+      )}
+
+      {/* Background Video */}
+      <video
+        ref={videoRef}
+        autoPlay
+        muted
+        loop
+        playsInline
+        preload="metadata"
+        className={`absolute inset-0 w-full h-full object-cover z-[2] transition-opacity duration-700 ${videoLoaded ? "opacity-100" : "opacity-0"}`}
       >
-        <Image
-          src="/hero.png"
-          alt="Sunrise over Haraz terraces"
-          fill
-          className="object-cover"
-          priority
-          onError={(e) => {
-            e.currentTarget.src =
-              "https://placehold.co/1920x1080/2B1810/FFFFFF?text=Mokha+Roots+Hero";
-          }}
-        />
+        <source src="/main_video.mp4" type="video/mp4" />
+      </video>
 
-        {/* Side Gradient Overlay - Adapts to Theme */}
-        <div
-          className={`absolute inset-0 ${overlayGradient} z-10 transition-all duration-700`}
-        />
+      {/* Overlays — cinematic vignette, no box effect */}
+      <div className="absolute inset-0 bg-black/20 z-3 pointer-events-none" />
+      <div className="absolute inset-0 bg-linear-to-b from-black/35 via-transparent to-[#1a0e08]/80 pointer-events-none z-4" />
+      <div className="absolute inset-0 bg-linear-to-r from-black/40 via-black/10 to-transparent pointer-events-none z-4" />
 
-        {/* Subtle bottom gradient for blend - Uses CSS Var so it auto-switches */}
-        <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-[var(--bg-primary)] to-transparent z-10" />
-      </Parallax>
+      {/* Content — bottom-left editorial layout */}
+      <div className="relative z-20 w-full max-w-7xl mx-auto px-6 md:px-12 lg:px-20 flex items-end pb-16 md:pb-20 min-h-screen">
+        <div className="flex flex-col items-start max-w-xl space-y-5 md:space-y-6">
 
-      {/* Content */}
-      <div className="relative z-20 w-full max-w-[90%] xl:max-w-screen-2xl mx-auto px-6 md:px-12 lg:px-20 flex flex-col items-start text-start space-y-8 mt-10">
-        <motion.h1
-          initial={{ opacity: 0, x: -50 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 1, delay: 0.5, ease: [0.22, 1, 0.36, 1] }}
-          className={`text-4xl sm:text-5xl md:text-7xl lg:text-8xl font-bold tracking-tight leading-tight whitespace-nowrap ${titleColor} transition-colors duration-700 ${
-            isLight ? "" : "text-shadow-strong"
-          }`}
-        >
-          {t.hero.title} <br />
-          {/* Accent Color */}
-          <span
-            className={`${highlightColor} ${
-              isLight ? "" : "drop-shadow-sm"
-            } transition-colors duration-700`}
+          {/* Eyebrow — editorial line + label, no pill */}
+          <motion.div
+            initial={{ opacity: 0, x: locale === 'ar' ? 24 : -24 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.8, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+            className="flex items-center gap-3"
           >
-            {t.hero.titleHighlight}
-          </span>
-        </motion.h1>
+            <span className="w-8 h-px bg-[#D4A574]/80" />
+            <span className="text-[11px] md:text-xs font-semibold tracking-[0.22em] uppercase text-[#D4A574]">
+              {t.hero.eyebrow}
+            </span>
+          </motion.div>
 
-        <motion.p
-          initial={{ opacity: 0, x: -30 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 1, delay: 0.8, ease: [0.22, 1, 0.36, 1] }}
-          className={`text-base sm:text-lg md:text-2xl max-w-2xl font-bold leading-relaxed ${
-            isLight ? "" : "text-shadow-strong"
-          } ${subtitleColor} transition-colors duration-700`}
-        >
-          {t.hero.subtitle}
-        </motion.p>
+          {/* Title — word-by-word cinematic reveal */}
+          <motion.div
+            initial="hidden"
+            animate="visible"
+            variants={{
+              visible: { transition: { staggerChildren: 0.08, delayChildren: 0.35 } },
+              hidden: {},
+            }}
+          >
+            <h1 className="flex flex-wrap gap-x-[0.3em] gap-y-0 leading-[1.06]">
+              {t.hero.title.split(" ").map((word: string, i: number) => (
+                <span key={i} className="overflow-hidden inline-block">
+                  <motion.span
+                    className={`inline-block text-[2.8rem] sm:text-[3.8rem] md:text-[4.8rem] lg:text-[5.6rem] ${
+                      locale === 'ar'
+                        ? '[font-family:var(--font-custom)] font-bold leading-[1.15]'
+                        : 'font-serif tracking-tight'
+                    } text-white drop-shadow-[0_8px_32px_rgba(0,0,0,0.7)]`}
+                    variants={{
+                      hidden: { y: "105%", opacity: 0 },
+                      visible: { y: 0, opacity: 1, transition: { duration: 0.85, ease: [0.22, 1, 0.36, 1] } },
+                    }}
+                  >
+                    {word}
+                  </motion.span>
+                </span>
+              ))}
+            </h1>
+            <div className="overflow-hidden mt-2.5">
+              <motion.span
+                className={`block text-[#D4A574] drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)] ${
+                  locale === 'ar'
+                    ? 'text-base md:text-lg font-normal [font-family:var(--font-custom)]'
+                    : 'text-xs sm:text-sm md:text-sm font-light tracking-[0.38em] uppercase'
+                }`}
+                variants={{
+                  hidden: { y: "100%", opacity: 0 },
+                  visible: { y: 0, opacity: 1, transition: { duration: 0.8, delay: 0.1, ease: [0.22, 1, 0.36, 1] } },
+                }}
+              >
+                {t.hero.titleHighlight}
+              </motion.span>
+            </div>
+          </motion.div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1, delay: 1.1 }}
-          className="flex flex-col sm:flex-row items-start gap-4 sm:gap-6 pt-8 w-full sm:w-auto"
-        >
-          <Button
-            onClick={() => scrollTo("cafe")}
-            className="bg-[#C69C6D] hover:bg-[#B08658] text-[#2B1810] font-medium px-6 sm:px-8 py-3 sm:py-4 text-base sm:text-lg rounded-full transition-all duration-300 shadow-lg shadow-black/20 hover:shadow-black/40 w-full sm:w-auto"
+          {/* Divider */}
+          <motion.div
+            initial={{ scaleX: 0, originX: 0 }}
+            animate={{ scaleX: 1 }}
+            transition={{ duration: 1.1, delay: 0.85, ease: [0.22, 1, 0.36, 1] }}
+            className="w-20 h-px bg-linear-to-r from-[#D4A574]/60 to-transparent"
+          />
+
+          {/* Subtitle */}
+          <motion.p
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.9, delay: 0.75, ease: [0.22, 1, 0.36, 1] }}
+            className="text-sm md:text-[0.9rem] font-light text-white/70 leading-relaxed tracking-wide max-w-xs"
           >
-            {t.hero.ctaCafe}
-          </Button>
-          <Button
-            variant="outline"
-            onClick={() => window.open("https://shop.mokharoots.ae", "_blank")}
-            className={`px-6 sm:px-8 py-3 sm:py-4 text-base sm:text-lg rounded-full backdrop-blur-sm transition-all duration-300 w-full sm:w-auto ${outlineBtnClass}`}
+            {t.hero.subtitle}
+          </motion.p>
+
+          {/* CTAs */}
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.9, delay: 0.9 }}
+            className="flex flex-row items-center gap-3 pt-1"
           >
-            {t.hero.ctaShop}
-          </Button>
-        </motion.div>
+            <button
+              onClick={() => scrollTo("cafe")}
+              className="group inline-flex items-center justify-center gap-2 px-7 py-2.5 rounded-full text-[11px] font-semibold uppercase tracking-wider transition-all duration-300 bg-white/8 text-white border border-[#D4A574]/45 backdrop-blur-md hover:bg-[#D4A574]/15 hover:border-[#D4A574]/70 hover:scale-105 shadow-lg shadow-black/20"
+            >
+              {t.hero.ctaCafe}
+              <ArrowDown className="w-3 h-3 group-hover:translate-y-0.5 transition-transform" />
+            </button>
+
+            <button
+              onClick={() => window.open("https://shop.mokharoots.ae", "_blank")}
+              className="group inline-flex items-center justify-center gap-2 px-7 py-2.5 rounded-full text-[11px] font-semibold uppercase tracking-wider transition-all duration-300 bg-gold text-[#1a0e08] hover:bg-[#D4A574] hover:scale-105 shadow-lg shadow-gold/20"
+            >
+              {t.hero.ctaShop}
+              <motion.span
+                className="inline-block ml-0.5"
+                animate={{ x: [0, 3, 0] }}
+                transition={{ duration: 1.5, repeat: Infinity }}
+              >
+                →
+              </motion.span>
+            </button>
+          </motion.div>
+        </div>
       </div>
 
-      {/* Scroll Indicator */}
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: 2, duration: 1 }}
-        className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3 z-20"
+        transition={{ delay: 1.5, duration: 1 }}
+        className="hidden md:flex absolute bottom-10 left-1/2 -translate-x-1/2 flex-col items-center gap-3 z-20"
       >
-        <span
-          className={`text-[10px] md:text-xs uppercase tracking-[0.3em] font-light ${scrollColor} transition-colors duration-700`}
-        >
+        <span className="text-[10px] md:text-xs uppercase tracking-[0.3em] font-medium text-white/50">
           {t.hero.scroll}
         </span>
-        <div
-          className={`w-[1px] h-16 bg-gradient-to-b ${scrollLineGradient} to-transparent animate-pulse transition-colors duration-700`}
-        />
+        <motion.div
+          animate={{ y: [0, 8, 0] }}
+          transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
+          className="p-2 rounded-full border border-white/30 text-white/50"
+        >
+          <ArrowDown size={16} />
+        </motion.div>
       </motion.div>
 
-      {/* Cloud Transition */}
-      <motion.div
-        style={{ y: cloudY }}
-        animate={{ x: [-20, 20, -20] }}
-        transition={{ duration: 20, repeat: Infinity, ease: "easeInOut" }}
-        className="absolute -bottom-[900px] -left-[50%] w-[200%] z-10 pointer-events-none select-none mix-blend-normal"
-      >
-        <div className="relative w-full h-[1000px]">
-          <Image
-            src="/cloud.png"
-            alt="Cloud transition"
-            fill
-            className={`object-contain object-top scale-[2.1] opacity-95 ${
-              isLight ? "brightness-110 sepia-[0.1]" : ""
-            }`}
-            priority
-          />
-          {/* Soft blur for depth of field effect */}
-          <div className="absolute inset-0 backdrop-blur-[0.5px]" />
-        </div>
-      </motion.div>
-
-      {/* Back to Top Button */}
       <motion.button
         initial={{ opacity: 0, scale: 0.8 }}
         animate={{
@@ -234,14 +227,12 @@ export default function HeroSection() {
         }}
         transition={{ duration: 0.3 }}
         onClick={scrollToTop}
-        className={`fixed bottom-8 right-8 z-[100] p-4 rounded-full shadow-lg backdrop-blur-md transition-colors duration-300 ${
-          isLight
-            ? "bg-[#2B1810]/10 text-[#2B1810] hover:bg-[#2B1810] hover:text-white border border-[#2B1810]/20"
-            : "bg-white/10 text-white hover:bg-white hover:text-[#2B1810] border border-white/20"
-        }`}
+        className="fixed bottom-8 right-8 z-[100] p-4 rounded-full shadow-lg backdrop-blur-md transition-all duration-500 hover:scale-110 bg-[#2b1810] text-[#C69C6D] hover:bg-[#3d2418]"
       >
-        <ArrowUp size={24} />
+        <ArrowUp size={20} />
       </motion.button>
+
+      <div className="absolute bottom-0 left-0 right-0 h-24 pointer-events-none bg-gradient-to-t from-[#1a0e08]/60 to-transparent z-10" />
     </section>
   );
 }

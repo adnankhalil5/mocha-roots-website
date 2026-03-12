@@ -1,59 +1,53 @@
 @import "tailwindcss";
 
 @theme {
-  --color-primary: var(--color-primary);
-  --color-secondary: #8C6B4A;
-  --color-accent: #A97142;
-  
-  --color-bg-primary: var(--bg-primary);
-  --color-bg-secondary: var(--bg-secondary);
-  --color-text-primary: var(--text-primary);
-  
-  /* Bind Tailwind's font-sans and font-serif to our dynamic variable */
+  --color-primary: #2b1810;
+  --color-secondary: #8c6b4a;
+  --color-accent: #8B4513;
+  --color-gold: #C69C6D;
+  --color-gold-light: #D4AF7A;
+
+  --color-bg-primary: #fdfbf7;
+  --color-bg-secondary: #f5e6d3;
+  --color-text-primary: #2b1810;
+
   --font-sans: var(--font-body);
-  --font-serif: var(--font-body);
+  --font-serif: var(--font-playfair);
 }
 
 :root {
-  /* Default Dark Theme (Drip) */
-  --bg-primary: #2B1810; /* Deep Espresso */
-  --bg-secondary: #1F110B; /* Darker Roastery/Footer */
-  --text-primary: #ffffff;
-  --color-primary: #2B1810;
-}
-
-:root.light {
-  /* Light Theme (Flat White) */
-  --bg-primary: #FDFBF7; /* Main Light BG */
-  --bg-secondary: #F5E6D3; /* Secondary Light BG */
-  --text-primary: #2B1810;
-  --color-primary: #FDFBF7;
+  --bg-primary: #fdfbf7;
+  --bg-secondary: #f5e6d3;
+  --text-primary: #2b1810;
+  --color-primary: #fdfbf7;
 }
 
 html {
-  background-color: var(--bg-primary);
-  color: var(--text-primary);
-  transition: background-color 0.5s ease, color 0.5s ease;
+  background-color: #fdfbf7;
+  color: #2b1810;
   overflow-x: hidden;
+  scroll-behavior: smooth;
 }
 
 body {
-  background-color: var(--bg-primary);
-  color: var(--text-primary);
+  background-color: #fdfbf7;
+  color: #2b1810;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
-
-  /* Default Font (English) */
   --font-body: var(--font-plus-jakarta);
   font-family: var(--font-body);
 }
 
-/* Arabic Locale Override */
 html[lang="ar"] body {
   --font-body: var(--font-custom);
 }
 
-/* Image Utilities */
+::selection {
+  background-color: #8B4513;
+  color: white;
+}
+
 .img-submerge {
   mask-image: linear-gradient(to bottom, black 80%, transparent 100%);
   -webkit-mask-image: linear-gradient(to bottom, black 80%, transparent 100%);
@@ -69,11 +63,11 @@ html[lang="ar"] body {
 }
 
 .text-shadow-sm {
-  text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
 }
 
 .text-shadow-strong {
-  text-shadow: 0 2px 4px rgba(0,0,0,0.9);
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9);
 }
 
 .backface-hidden {
@@ -81,4 +75,88 @@ html[lang="ar"] body {
   backface-visibility: hidden;
   transform: translateZ(0);
   -webkit-transform: translateZ(0);
+}
+
+.gradient-text {
+  background: linear-gradient(135deg, #8B4513 0%, #C69C6D 50%, #8B4513 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.gradient-border {
+  position: relative;
+}
+
+.gradient-border::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, #8B4513, #C69C6D);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+.hover-lift {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.hover-lift:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-20px);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+.animate-shimmer {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(139, 69, 19, 0.1) 50%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 2s infinite;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f5e6d3;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #8B4513;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #6B3410;
 }

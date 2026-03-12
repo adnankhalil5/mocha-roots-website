@@ -1,92 +1,200 @@
 "use client";
-import { Facebook, Instagram, Twitter, Mail, MapPin, Phone } from "lucide-react";
+
+import {
+  Facebook,
+  Instagram,
+  Twitter,
+  Mail,
+  MapPin,
+  Phone,
+  ArrowRight,
+} from "lucide-react";
 import Link from "next/link";
 import { useLanguage } from "./LanguageProvider";
+import { motion } from "framer-motion";
 
 export default function Footer() {
   const { t } = useLanguage();
   const currentYear = new Date().getFullYear();
 
+  const socialLinks = [
+    {
+      icon: Instagram,
+      href: "https://instagram.com/mokharoots",
+      label: "Instagram",
+    },
+    { icon: Twitter, href: "https://twitter.com/mokharoots", label: "Twitter" },
+    {
+      icon: Facebook,
+      href: "https://facebook.com/mokharoots",
+      label: "Facebook",
+    },
+  ];
+
+  const quickLinks = [
+    { href: "#story", label: t.nav.story },
+    { href: "#farms", label: t.nav.farms },
+    { href: "#roastery", label: t.nav.roastery },
+    { href: "#cafe", label: t.nav.cafe },
+    { href: "#visit", label: t.nav.visit },
+  ];
+
   return (
-    <footer className="w-full bg-[var(--bg-secondary)] border-t border-[var(--text-primary)]/10 pt-12 md:pt-20 pb-10 relative overflow-hidden">
-      {/* Background Texture/Gradient */}
-      <div className="absolute inset-0 bg-gradient-to-b from-[#2B1810]/20 to-black/40 pointer-events-none" />
+    <footer className="relative w-full bg-[#2b1810] overflow-hidden">
+      <div className="absolute inset-0 pointer-events-none">
+        <div className="absolute top-0 left-1/4 w-96 h-96 rounded-full blur-3xl bg-[#8B4513]/20" />
+        <div className="absolute bottom-0 right-1/4 w-64 h-64 rounded-full blur-3xl bg-[#C69C6D]/10" />
+      </div>
 
-      <div className="max-w-7xl mx-auto px-6 md:px-12 relative z-10">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 md:gap-12 mb-12 md:mb-16">
-          
-          {/* Brand Column */}
-          <div className="space-y-6">
-            <h3 className="text-3xl font-serif tracking-wider text-[var(--text-primary)]">{t.footer.about}</h3>
-            <p className="text-[var(--text-primary)]/70 text-sm leading-relaxed max-w-xs">
-               {t.hero.subtitle}
-            </p>
-            <div className="flex gap-4">
-              <Link href="#" className="w-10 h-10 rounded-full bg-[var(--text-primary)]/5 flex items-center justify-center text-[var(--text-primary)]/70 hover:bg-[#8C6B4A] hover:text-white transition-all duration-300">
-                <Instagram size={18} />
-              </Link>
-              <Link href="#" className="w-10 h-10 rounded-full bg-[var(--text-primary)]/5 flex items-center justify-center text-[var(--text-primary)]/70 hover:bg-[#8C6B4A] hover:text-white transition-all duration-300">
-                <Twitter size={18} />
-              </Link>
-              <Link href="#" className="w-10 h-10 rounded-full bg-[var(--text-primary)]/5 flex items-center justify-center text-[var(--text-primary)]/70 hover:bg-[#8C6B4A] hover:text-white transition-all duration-300">
-                <Facebook size={18} />
-              </Link>
-            </div>
+      <div className="max-w-7xl mx-auto px-6 md:px-12 lg:px-20 pt-20 md:pt-28 pb-10 relative z-10">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12 mb-16">
+          <div className="lg:col-span-4 space-y-6">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+            >
+              <h3 className="text-3xl font-bold tracking-tight text-[#C69C6D] mb-4">
+                {t.footer.about}
+              </h3>
+              <p className="text-white/50 text-sm leading-relaxed max-w-sm">
+                {t.hero.subtitle}
+              </p>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.1 }}
+              className="flex gap-3"
+            >
+              {socialLinks.map((social, i) => (
+                <Link
+                  key={i}
+                  href={social.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-11 h-11 rounded-xl flex items-center justify-center transition-all duration-300 bg-white/5 text-white/70 hover:bg-[#C69C6D] hover:text-[#2b1810]"
+                  aria-label={social.label}
+                >
+                  <social.icon size={18} />
+                </Link>
+              ))}
+            </motion.div>
           </div>
 
-          {/* Quick Links */}
-          <div>
-            <h4 className="text-lg font-medium text-[#8C6B4A] mb-6 uppercase tracking-widest text-sm">{t.footer.links}</h4>
-            <ul className="space-y-4 text-sm text-[var(--text-primary)]/70">
-              <li><Link href="#story" className="hover:text-[var(--text-primary)] transition-colors">{t.nav.story}</Link></li>
-              <li><Link href="#farms" className="hover:text-[var(--text-primary)] transition-colors">{t.nav.farms}</Link></li>
-              <li><Link href="#roastery" className="hover:text-[var(--text-primary)] transition-colors">{t.nav.roastery}</Link></li>
-              <li><Link href="#visit" className="hover:text-[var(--text-primary)] transition-colors">{t.nav.visit}</Link></li>
-            </ul>
+          <div className="lg:col-span-2">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.2 }}
+            >
+              <h4 className="text-sm font-semibold uppercase tracking-wider text-[#C69C6D] mb-6">
+                {t.footer.links}
+              </h4>
+              <ul className="space-y-3">
+                {quickLinks.map((link, i) => (
+                  <li key={i}>
+                    <Link
+                      href={link.href}
+                      className="text-sm transition-colors duration-300 text-white/50 hover:text-white"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </motion.div>
           </div>
 
-          {/* Contact */}
-          <div>
-            <h4 className="text-lg font-medium text-[#8C6B4A] mb-6 uppercase tracking-widest text-sm">{t.footer.contact}</h4>
-            <ul className="space-y-4 text-sm text-[var(--text-primary)]/70">
-              <li className="flex items-start gap-3">
-                <MapPin size={16} className="mt-1 text-[#8C6B4A]" />
-                <span>Haraz Mountains, Yemen<br/>Dubai Design District, UAE</span>
-              </li>
-              <li className="flex items-center gap-3">
-                <Mail size={16} className="text-[#8C6B4A]" />
-                <span>hello@mokharoots.com</span>
-              </li>
-              <li className="flex items-center gap-3">
-                <Phone size={16} className="text-[#8C6B4A]" />
-                <span>+971 4 123 4567</span>
-              </li>
-            </ul>
+          <div className="lg:col-span-3">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.3 }}
+            >
+              <h4 className="text-sm font-semibold uppercase tracking-wider text-[#C69C6D] mb-6">
+                {t.footer.contact}
+              </h4>
+              <ul className="space-y-4">
+                <li className="flex items-start gap-3">
+                  <MapPin
+                    size={16}
+                    className="text-[#C69C6D] mt-0.5 flex-shrink-0"
+                  />
+                  <span className="text-sm text-white/50 whitespace-pre-line">
+                    {t.visit.address}
+                  </span>
+                </li>
+                <li className="flex items-center gap-3">
+                  <Mail size={16} className="text-[#C69C6D] flex-shrink-0" />
+                  <span className="text-sm text-white/50">
+                    qusai@mokharoots.ae
+                  </span>
+                </li>
+                <li className="flex items-center gap-3">
+                  <Phone size={16} className="text-[#C69C6D] flex-shrink-0" />
+                  <span className="text-sm text-white/50">
+                    +971 509336053
+                  </span>
+                </li>
+              </ul>
+            </motion.div>
           </div>
 
-          {/* Newsletter */}
-          <div>
-            <h4 className="text-lg font-medium text-[#8C6B4A] mb-6 uppercase tracking-widest text-sm">{t.footer.newsletter}</h4>
-            <p className="text-[var(--text-primary)]/70 text-xs mb-4">Subscribe to receive updates on new harvests and exclusive offers.</p>
-            <form className="flex flex-col gap-3" onSubmit={(e) => e.preventDefault()}>
-              <input 
-                type="email" 
-                placeholder="Email address" 
-                className="bg-[var(--text-primary)]/5 border border-[var(--text-primary)]/10 px-4 py-3 text-sm text-[var(--text-primary)] focus:outline-none focus:border-[#8C6B4A] transition-colors rounded-sm"
-              />
-              <button className="bg-[#8C6B4A] text-white px-4 py-3 text-sm font-medium tracking-wider hover:bg-[#7A5C40] transition-colors rounded-sm">
-                {t.footer.subscribe}
-              </button>
-            </form>
+          <div className="lg:col-span-3">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.4 }}
+            >
+              <h4 className="text-sm font-semibold uppercase tracking-wider text-[#C69C6D] mb-6">
+                {t.footer.newsletter}
+              </h4>
+              <p className="text-sm mb-4 text-white/50">
+                {t.footer.newsletterDescription}
+              </p>
+              <form onSubmit={(e) => e.preventDefault()} className="space-y-3">
+                <div className="relative">
+                  <input
+                    type="email"
+                    placeholder={t.footer.emailPlaceholder}
+                    className="w-full px-4 py-3 rounded-xl text-sm transition-all duration-300 bg-white/5 border border-white/10 text-white placeholder:text-white/40 focus:border-[#C69C6D] focus:ring-1 focus:ring-[#C69C6D] outline-none"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  className="w-full group px-4 py-3 rounded-xl bg-gradient-to-r from-[#C69C6D] to-[#B08658] text-[#2b1810] text-sm font-semibold flex items-center justify-center gap-2 hover:shadow-lg hover:shadow-[#C69C6D]/25 transition-all duration-300"
+                >
+                  {t.footer.subscribe}
+                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                </button>
+              </form>
+            </motion.div>
           </div>
-
         </div>
 
-        <div className="border-t border-[var(--text-primary)]/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-[var(--text-primary)]/60">
-          <p>© {currentYear} {t.footer.about}. {t.footer.rights}</p>
+        <div className="pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-xs border-t border-white/10 text-white/40">
+          <p>
+            © {currentYear} {t.footer.about}. {t.footer.rights}
+          </p>
           <div className="flex gap-6">
-             <Link href="#" className="hover:text-[var(--text-primary)] transition-colors">{t.footer.privacy}</Link>
-             <Link href="#" className="hover:text-[var(--text-primary)] transition-colors">{t.footer.terms}</Link>
+            <Link
+              href="#"
+              className="transition-colors hover:text-white"
+            >
+              {t.footer.privacy}
+            </Link>
+            <Link
+              href="#"
+              className="transition-colors hover:text-white"
+            >
+              {t.footer.terms}
+            </Link>
           </div>
         </div>
       </div>

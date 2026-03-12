@@ -1,226 +1,267 @@
 "use client";
-import { useState, useEffect, useCallback } from "react";
+
+import { useState, useEffect, useCallback, useRef } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, ChevronLeft, ChevronRight, ZoomIn } from "lucide-react";
+import { X, ChevronLeft, ChevronRight } from "lucide-react";
 import { useLanguage } from "./LanguageProvider";
 
 interface GallerySectionProps {
   images?: string[];
 }
 
+const INITIAL_MOBILE_COUNT = 9;
+
 export default function GallerySection({ images = [] }: GallerySectionProps) {
   const { t } = useLanguage();
   const [selectedImageIndex, setSelectedImageIndex] = useState<number | null>(null);
+  const [showAll, setShowAll] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+  const touchStartX = useRef(0);
+  const touchEndX = useRef(0);
 
-  // Close lightbox on Escape key
+  useEffect(() => {
+    const check = () => setIsMobile(window.innerWidth < 768);
+    check();
+    window.addEventListener("resize", check);
+    return () => window.removeEventListener("resize", check);
+  }, []);
+
+  const navigateImage = useCallback(
+    (direction: number) => {
+      setSelectedImageIndex((prev) => {
+        if (prev === null) return null;
+        const newIndex = prev + direction;
+        if (newIndex < 0) return images.length - 1;
+        if (newIndex >= images.length) return 0;
+        return newIndex;
+      });
+    },
+    [images.length]
+  );
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") setSelectedImageIndex(null);
-      if (e.key === "ArrowLeft" && selectedImageIndex !== null) {
-        navigateImage(-1);
-      }
-      if (e.key === "ArrowRight" && selectedImageIndex !== null) {
-        navigateImage(1);
-      }
+      if (e.key === "ArrowLeft") navigateImage(-1);
+      if (e.key === "ArrowRight") navigateImage(1);
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [navigateImage]);
+
+  useEffect(() => {
+    if (selectedImageIndex !== null) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => { document.body.style.overflow = ""; };
   }, [selectedImageIndex]);
 
-  const navigateImage = useCallback((direction: number) => {
-    if (selectedImageIndex === null) return;
-    const newIndex = selectedImageIndex + direction;
-    if (newIndex >= 0 && newIndex < images.length) {
-      setSelectedImageIndex(newIndex);
-    } else if (newIndex < 0) {
-      setSelectedImageIndex(images.length - 1); // Loop to end
-    } else {
-      setSelectedImageIndex(0); // Loop to start
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartX.current = e.touches[0].clientX;
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    touchEndX.current = e.changedTouches[0].clientX;
+    const diff = touchStartX.current - touchEndX.current;
+    if (Math.abs(diff) > 50) {
+      navigateImage(diff > 0 ? 1 : -1);
     }
-  }, [selectedImageIndex, images.length]);
+  };
 
   if (!images || images.length === 0) {
     return (
-        <section id="gallery" className="w-full py-24 px-6 bg-[var(--bg-primary)] text-center">
-             <p className="text-white/50 italic">No images to display currently.</p>
-        </section>
+      <section id="gallery" className="w-full py-24 px-6 bg-[#fdfbf7] text-center">
+        <p className="text-[#2b1810]/50 italic">{t.gallery.emptyState}</p>
+      </section>
     );
   }
 
-  // Masonry columns logic
-  const columns = [[], [], []] as string[][];
-  images.forEach((img, i) => {
-    columns[i % 3].push(img);
+  const visibleImages = isMobile && !showAll ? images.slice(0, INITIAL_MOBILE_COUNT) : images;
+  const remainingCount = images.length - INITIAL_MOBILE_COUNT;
+
+  // Distribute images into columns for masonry layout
+  const columnCount = isMobile ? 2 : 3;
+  const columns: string[][] = Array.from({ length: columnCount }, () => []);
+  visibleImages.forEach((img, i) => {
+    columns[i % columnCount].push(img);
   });
 
-  // We also need to map the original index to the column items to open the correct image
-  const getImageIndex = (colIndex: number, imgIndex: number) => {
-     // This is a bit tricky with the modulo split. 
-     // Re-calculating: 
-     // Col 0 has indices: 0, 3, 6... => i*3 + 0
-     // Col 1 has indices: 1, 4, 7... => i*3 + 1
-     // Col 2 has indices: 2, 5, 8... => i*3 + 2
-     return imgIndex * 3 + colIndex;
-  };
-
   return (
-    <section 
-      id="gallery"
-      className="relative w-full py-12 md:py-24 px-6 md:px-12 bg-[var(--bg-primary)] overflow-hidden"
-    >
-      <div className="max-w-7xl mx-auto mb-8 md:mb-16 text-center">
-        <motion.h2 
-          initial={{ opacity: 0, y: 20 }}
+    <section id="gallery" className="relative w-full py-24 md:py-32 bg-[#fdfbf7] overflow-hidden">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-12 lg:px-20">
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="text-3xl md:text-5xl font-light mb-4 font-serif text-[var(--text-primary)]"
+          className="text-center mb-12 md:mb-16"
         >
-          {t.gallery.title}
-        </motion.h2>
-        <motion.div 
-          initial={{ width: 0 }}
-          whileInView={{ width: "100px" }}
-          viewport={{ once: true }}
-          className="h-0.5 bg-[#C6A87C] mx-auto mb-4 md:mb-6"
-        />
-        <motion.p 
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.2 }}
-          className="text-[var(--text-primary)]/80 tracking-wide text-base md:text-lg"
-        >
-          {t.gallery.subtitle}
-        </motion.p>
-      </div>
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="flex items-center justify-center gap-3 mb-5"
+          >
+            <span className="w-8 h-px bg-[#8B4513]/50" />
+            <span className="text-[10px] md:text-[11px] font-medium tracking-[0.25em] uppercase text-[#8B4513]/80">
+              {t.gallery.eyebrow}
+            </span>
+            <span className="w-8 h-px bg-[#8B4513]/50" />
+          </motion.div>
+          <h2 className="text-4xl sm:text-5xl md:text-6xl font-serif tracking-tight text-[#2b1810] mb-4">
+            {t.gallery.title}
+          </h2>
+          <p className="text-[#2b1810]/50 text-base md:text-lg max-w-xl mx-auto">
+            {t.gallery.subtitle}
+          </p>
+        </motion.div>
 
-      {/* Masonry Layout */}
-      <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {[0, 1, 2].map((colIndex) => (
-          <div key={colIndex} className="flex flex-col gap-6">
-            {columns[colIndex].map((src, imgIndex) => {
-                const originalIndex = getImageIndex(colIndex, imgIndex);
-                // Guard against out of bounds if images array is small
-                if (originalIndex >= images.length) return null;
-
+        {/* Masonry Grid */}
+        <div className={`grid gap-3 md:gap-4 ${isMobile ? "grid-cols-2" : "grid-cols-3"}`}>
+          {columns.map((col, colIndex) => (
+            <div key={colIndex} className="flex flex-col gap-3 md:gap-4">
+              {col.map((src) => {
+                const originalIndex = images.indexOf(src);
                 return (
-                  <motion.div 
+                  <motion.div
                     key={src}
                     initial={{ opacity: 0, y: 30 }}
                     whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: originalIndex * 0.05, duration: 0.6 }}
-                    className="relative group cursor-zoom-in overflow-hidden rounded-lg shadow-lg"
+                    viewport={{ once: true, margin: "-50px" }}
+                    transition={{ duration: 0.5, delay: (originalIndex % 6) * 0.05 }}
+                    className="group relative cursor-pointer overflow-hidden rounded-xl md:rounded-2xl shadow-md shadow-[#2b1810]/8 hover:shadow-xl hover:shadow-[#2b1810]/15 transition-shadow duration-500"
                     onClick={() => setSelectedImageIndex(originalIndex)}
                   >
-                    <div className="relative w-full">
-                        {/* Use width/height auto style for masonry effect */}
-                        <Image
-                            src={src}
-                            alt={`Gallery Image ${originalIndex + 1}`}
-                            width={800} 
-                            height={600}
-                            className="w-full h-auto object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                             onError={(e) => {
-                                const target = e.currentTarget;
-                                if (!target.src.includes('placehold.co')) {
-                                    target.src = `https://placehold.co/600x800/2B1810/FFFFFF?text=Mokha+${originalIndex+1}`;
-                                }
-                            }}
-                        />
-                    </div>
-                    
-                    {/* Hover Overlay */}
-                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-all duration-300 flex items-center justify-center backdrop-blur-[2px]">
-                        <div className="transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
-                            <ZoomIn className="w-10 h-10 text-white opacity-80" />
-                        </div>
+                    <Image
+                      src={src}
+                      alt={t.gallery.imageAlt.replace("{index}", String(originalIndex + 1))}
+                      width={800}
+                      height={600}
+                      className="w-full h-auto object-cover transition-transform duration-700 group-hover:scale-105"
+                      sizes={isMobile ? "50vw" : "(max-width: 1200px) 33vw, 400px"}
+                    />
+
+                    <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-all duration-500 bg-gradient-to-t from-[#2b1810]/70 via-[#2b1810]/20 to-transparent flex items-end justify-between p-4">
+                      <span className="px-2.5 py-1 rounded-full bg-white/20 backdrop-blur-sm text-white text-xs font-medium">
+                        {originalIndex + 1} / {images.length}
+                      </span>
+                      <div className="w-9 h-9 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center">
+                        <svg className="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7" />
+                        </svg>
+                      </div>
                     </div>
                   </motion.div>
                 );
-            })}
-          </div>
-        ))}
+              })}
+            </div>
+          ))}
+        </div>
+
+        {/* Show More button (mobile only) */}
+        {isMobile && !showAll && remainingCount > 0 && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="mt-8 text-center"
+          >
+            <button
+              onClick={() => setShowAll(true)}
+              className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-[#2b1810] text-white text-sm font-semibold tracking-wide hover:bg-[#3d2418] active:scale-95 transition-all shadow-lg shadow-[#2b1810]/20"
+            >
+              {t.gallery.showMore.replace("{count}", String(remainingCount))}
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </motion.div>
+        )}
       </div>
 
-      {/* Lightbox Modal */}
+      {/* Lightbox */}
       <AnimatePresence>
         {selectedImageIndex !== null && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[100] bg-black/95 flex items-center justify-center p-4 backdrop-blur-sm"
+            className="fixed inset-0 z-[100] bg-black/95 backdrop-blur-xl flex items-center justify-center"
             onClick={() => setSelectedImageIndex(null)}
+            onTouchStart={handleTouchStart}
+            onTouchEnd={handleTouchEnd}
           >
-            {/* Close Button */}
-            <button 
-              className="absolute top-6 right-6 text-white/70 hover:text-white transition-colors z-[101] p-2 bg-black/20 rounded-full backdrop-blur-sm"
+            <button
+              className="absolute top-4 right-4 md:top-6 md:right-6 z-[101] p-3 rounded-full bg-white/10 hover:bg-white/20 active:bg-white/30 transition-colors"
               onClick={(e) => {
-                  e.stopPropagation(); // Prevent clicking the overlay behind it
-                  setSelectedImageIndex(null);
+                e.stopPropagation();
+                setSelectedImageIndex(null);
               }}
             >
-              <X className="w-8 h-8" />
+              <X className="w-5 h-5 md:w-6 md:h-6 text-white" />
             </button>
 
-            {/* Navigation Buttons */}
-            <button 
-              className="absolute left-4 md:left-8 text-white/50 hover:text-white transition-colors p-4 z-[101] hidden md:block"
-              onClick={(e) => { e.stopPropagation(); navigateImage(-1); }}
+            <button
+              className="absolute left-2 md:left-8 z-[101] p-2 md:p-3 rounded-full bg-white/10 hover:bg-white/20 transition-colors hidden md:flex items-center justify-center"
+              onClick={(e) => {
+                e.stopPropagation();
+                navigateImage(-1);
+              }}
             >
-              <ChevronLeft className="w-10 h-10" />
+              <ChevronLeft className="w-6 h-6 md:w-8 md:h-8 text-white" />
             </button>
 
-            <button 
-              className="absolute right-4 md:right-8 text-white/50 hover:text-white transition-colors p-4 z-[101] hidden md:block"
-              onClick={(e) => { e.stopPropagation(); navigateImage(1); }}
+            <button
+              className="absolute right-2 md:right-8 z-[101] p-2 md:p-3 rounded-full bg-white/10 hover:bg-white/20 transition-colors hidden md:flex items-center justify-center"
+              onClick={(e) => {
+                e.stopPropagation();
+                navigateImage(1);
+              }}
             >
-              <ChevronRight className="w-10 h-10" />
+              <ChevronRight className="w-6 h-6 md:w-8 md:h-8 text-white" />
             </button>
 
-            {/* Main Image */}
-            <motion.div 
-              initial={{ scale: 0.9, opacity: 0 }}
+            <motion.div
+              key={selectedImageIndex}
+              initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              className="relative w-full h-full max-w-6xl max-h-[90vh] flex items-center justify-center pointer-events-none"
+              exit={{ scale: 0.95, opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="relative w-[92vw] h-[75vh] md:w-full md:h-full md:max-w-5xl md:max-h-[85vh] flex items-center justify-center"
+              onClick={(e) => e.stopPropagation()}
             >
-                <div className="relative w-full h-full pointer-events-auto" onClick={(e) => e.stopPropagation()}>
-                  <Image
-                    src={images[selectedImageIndex]}
-                    alt={`Gallery View ${selectedImageIndex + 1}`}
-                    fill
-                    className="object-contain"
-                    sizes="100vw"
-                    priority
-                  />
-                </div>
+              <Image
+                src={images[selectedImageIndex]}
+                alt={t.gallery.imageViewAlt.replace("{index}", String(selectedImageIndex + 1))}
+                fill
+                className="object-contain"
+                sizes="100vw"
+                priority
+              />
             </motion.div>
 
-             {/* Mobile Navigation Hints */}
-             <div className="absolute bottom-8 left-0 right-0 flex justify-center gap-8 md:hidden pointer-events-none">
-                <button 
-                  className="p-2 bg-white/10 rounded-full backdrop-blur-md pointer-events-auto"
-                  onClick={(e) => { e.stopPropagation(); navigateImage(-1); }}
-                >
-                  <ChevronLeft className="w-6 h-6 text-white" />
-                </button>
-                <button 
-                  className="p-2 bg-white/10 rounded-full backdrop-blur-md pointer-events-auto"
-                  onClick={(e) => { e.stopPropagation(); navigateImage(1); }}
-                >
-                  <ChevronRight className="w-6 h-6 text-white" />
-                </button>
-             </div>
-             
-             {/* Counter */}
-             <div className="absolute bottom-8 right-8 text-white/50 font-mono hidden md:block">
+            <div className="absolute bottom-6 md:bottom-8 left-1/2 -translate-x-1/2 flex items-center gap-3">
+              <button
+                className="md:hidden p-2.5 rounded-full bg-white/10 active:bg-white/25"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  navigateImage(-1);
+                }}
+              >
+                <ChevronLeft className="w-5 h-5 text-white" />
+              </button>
+              <span className="px-4 py-2 rounded-full bg-white/10 text-white font-mono text-sm">
                 {selectedImageIndex + 1} / {images.length}
-             </div>
-
+              </span>
+              <button
+                className="md:hidden p-2.5 rounded-full bg-white/10 active:bg-white/25"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  navigateImage(1);
+                }}
+              >
+                <ChevronRight className="w-5 h-5 text-white" />
+              </button>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

@@ -1,3 +1,4 @@
+import { twMerge } from "tailwind-merge";
 import clsx from "clsx";
 import { ButtonHTMLAttributes, forwardRef } from "react";
 
@@ -10,20 +11,21 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     return (
       <button
         ref={ref}
-        className={clsx(
-          "px-8 py-3 rounded-full font-semibold transition-all duration-300 uppercase tracking-wider text-sm relative overflow-hidden group",
-          variant === "primary"
-            ? "bg-[#C69C6D] text-[#2B1810] hover:bg-[#B08B5D]"
-            : "border border-[#C69C6D] text-[#C69C6D] hover:bg-[#C69C6D] hover:text-[#2B1810]",
-          className
+        className={twMerge(
+          clsx(
+            "px-8 py-3 rounded-full font-semibold transition-all duration-300 uppercase tracking-wider text-sm relative overflow-hidden group",
+            variant === "primary"
+              ? "bg-[#2b1810] text-white hover:bg-[#8B4513]"
+              : "border-2 border-[#2b1810] text-[#2b1810] hover:bg-[#2b1810] hover:text-white",
+            className
+          )
         )}
         {...props}
       >
-        <span className="relative z-10">{props.children}</span>
+        <span className="relative z-10 flex items-center justify-center gap-2">{props.children}</span>
       </button>
     );
   }
 );
 
 Button.displayName = "Button";
-

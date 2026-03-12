@@ -19,14 +19,11 @@ function getGalleryImages() {
       /\.(jpg|jpeg|png|webp)$/i.test(file)
     );
 
-    // Sort numerically if they are numbered, otherwise alphabetically
+    // Sort by numeric portion in filename (e.g. _AAA3282.jpg → 3282)
     imageFiles.sort((a, b) => {
-      const numA = parseInt(a);
-      const numB = parseInt(b);
-      if (!isNaN(numA) && !isNaN(numB)) {
-        return numA - numB;
-      }
-      return a.localeCompare(b);
+      const numA = parseInt(a.replace(/\D/g, "") || "0");
+      const numB = parseInt(b.replace(/\D/g, "") || "0");
+      return numA - numB;
     });
 
     return imageFiles.map((file) => `/gallery/${file}`);
