@@ -18,26 +18,73 @@ export default function HeroSection() {
   const [isVisible, setIsVisible] = useState(false);
   const [videoLoaded, setVideoLoaded] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
+  const playAttemptRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
-    // Show video as soon as first frame is available
-    const onData = () => setVideoLoaded(true);
-    video.addEventListener("loadeddata", onData);
-    // If already loaded (cached), show immediately
+
+    // Mark video as visible as soon as any frame is ready
+    const onReady = () => setVideoLoaded(true);
+    video.addEventListener("loadeddata", onReady);
+    video.addEventListener("canplay", onReady);
     if (video.readyState >= 2) setVideoLoaded(true);
+
     video.volume = 0.5;
-    video.play()
-      .then(() => {
-        // Unmute after autoplay succeeds
-        video.muted = false;
-      })
-      .catch(() => {
-        // Autoplay blocked — stay muted and reflect that in state
-        setIsMuted(true);
-      });
-    return () => video.removeEventListener("loadeddata", onData);
+
+    const attemptPlay = () => {
+      // Already playing — nothing to do
+      if (!video.paused) return;
+
+      video.play()
+        .then(() => {
+          video.muted = false;
+        })
+        .catch(() => {
+          // Browser blocked autoplay with sound — fall back to muted play
+          video.muted = true;
+          setIsMuted(true);
+          video.play().catch(() => {});
+        });
+    };
+
+    // First attempt immediately
+    attemptPlay();
+
+    // Retry on user interaction in case autoplay was policy-blocked
+    const onInteraction = () => {
+      attemptPlay();
+      // Only need this once
+      window.removeEventListener("pointerdown", onInteraction);
+      window.removeEventListener("keydown", onInteraction);
+    };
+    window.addEventListener("pointerdown", onInteraction, { once: true });
+    window.addEventListener("keydown", onInteraction, { once: true });
+
+    // Retry when tab becomes visible again (user switched tabs)
+    const onVisible = () => {
+      if (document.visibilityState === "visible") attemptPlay();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+
+    // Retry if the video stalls / suspends unexpectedly
+    const onStall = () => {
+      if (playAttemptRef.current) clearTimeout(playAttemptRef.current);
+      playAttemptRef.current = setTimeout(attemptPlay, 300);
+    };
+    video.addEventListener("stalled", onStall);
+    video.addEventListener("suspend", onStall);
+
+    return () => {
+      video.removeEventListener("loadeddata", onReady);
+      video.removeEventListener("canplay", onReady);
+      video.removeEventListener("stalled", onStall);
+      video.removeEventListener("suspend", onStall);
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("pointerdown", onInteraction);
+      window.removeEventListener("keydown", onInteraction);
+      if (playAttemptRef.current) clearTimeout(playAttemptRef.current);
+    };
   }, []);
 
   const { scrollYProgress } = useFramerScroll({
