@@ -18,10 +18,10 @@ export default function CafeDiningSection() {
   const imageScale = useTransform(scrollYProgress, [0, 1], [1.08, 1]);
 
   const highlights = [
-    { icon: Coffee, title: t.cafe.featureCoffee, desc: "Specialty Yemeni single-origin" },
-    { icon: UtensilsCrossed, title: t.cafe.featureCuisine, desc: "All-day dining menu" },
-    { icon: Clock, title: t.cafe.featureOpenDaily, desc: "8:00 AM – 11:00 PM" },
-    { icon: MapPin, title: "Downtown Dubai", desc: "Facing Burj Khalifa" },
+    { icon: Coffee, title: t.cafe.featureCoffee, desc: t.cafe.featureCoffeeDesc },
+    { icon: UtensilsCrossed, title: t.cafe.featureCuisine, desc: t.cafe.featureCuisineDesc },
+    { icon: Clock, title: t.cafe.featureOpenDaily, desc: t.cafe.featureOpenDailyDesc },
+    { icon: MapPin, title: t.cafe.featureLocation, desc: t.cafe.featureLocationDesc },
   ];
 
   return (

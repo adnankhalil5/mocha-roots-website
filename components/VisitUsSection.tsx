@@ -9,8 +9,8 @@ export default function VisitUsSection() {
   const { t } = useLanguage();
 
   const details = [
-    { label: "Location", value: "Dubai Fountain Promenade\nDowntown Dubai, UAE" },
-    { label: t.visit.hoursLabel, value: "Daily  8:00 AM – 11:00 PM" },
+    { label: t.visit.locationLabel, value: t.visit.address },
+    { label: t.visit.hoursLabel, value: t.visit.hours },
     { label: t.visit.contactLabel, value: "+971 509 336 053" },
     { label: t.visit.emailLabel, value: "qusai@mokharoots.ae" },
   ];

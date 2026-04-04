@@ -47,7 +47,7 @@ const customFont = localFont({
 
 export const metadata: Metadata = {
   title: "Mokha Roots | From Yemen to Dubai",
-  description: "Experience the journey of Mokha Roots coffee from the peaks of Yemen to the heart of Dubai.",
+  description: "The UAE's first specialty concept defined by the source. A homegrown Dubai brand that owns the journey—from mountain coffee estates to a Downtown flagship.",
   icons: {
     icon: "/logofav.png",
     apple: "/logofav.png",

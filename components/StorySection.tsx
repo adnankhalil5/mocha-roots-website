@@ -5,15 +5,15 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import { useLanguage } from "./LanguageProvider";
 import { useRef } from "react";
 
-const milestones = [
-  { year: "1450", label: "Mokha Port" },
-  { year: "2,600m", label: "Haraz Highlands" },
-  { year: "500+", label: "Years of Heritage" },
-  { year: "Dubai", label: "Our Home Today" },
-];
-
 export default function StorySection() {
   const { t, locale } = useLanguage();
+
+  const milestones = [
+    { year: t.story.milestone1Year, label: t.story.milestone1Label },
+    { year: t.story.milestone2Year, label: t.story.milestone2Label },
+    { year: t.story.milestone3Year, label: t.story.milestone3Label },
+    { year: t.story.milestone4Year, label: t.story.milestone4Label },
+  ];
   const containerRef = useRef<HTMLElement>(null);
 
   const { scrollYProgress } = useScroll({
@@ -122,7 +122,7 @@ export default function StorySection() {
                 transition={{ duration: 0.7 }}
                 className="md:col-span-1"
               >
-                <div className="text-[10px] uppercase tracking-[0.25em] text-gold/70 mb-3">{locale === 'ar' ? 'القصة الكاملة —' : '— The Full Story'}</div>
+                <div className="text-[10px] uppercase tracking-[0.25em] text-gold/70 mb-3">{t.story.fullStoryLabel}</div>
                 <p className="text-white/35 text-sm leading-relaxed">{t.story.p3}</p>
               </motion.div>
               <motion.div
@@ -134,7 +134,7 @@ export default function StorySection() {
               >
                 <blockquote className="border-s-2 border-gold/50 ps-6">
                   <p className="text-white/70 text-lg md:text-xl font-serif leading-relaxed italic">
-                    "Every bean we roast carries that origin in its soul — the ancient port, the volcanic soil, the mountain air."
+                    &ldquo;{t.story.quote}&rdquo;
                   </p>
                 </blockquote>
               </motion.div>
