@@ -9,7 +9,6 @@ export default function StorySection() {
   const { t, locale } = useLanguage();
 
   const milestones = [
-    { year: t.story.milestone1Year, label: t.story.milestone1Label },
     { year: t.story.milestone2Year, label: t.story.milestone2Label },
     { year: t.story.milestone3Year, label: t.story.milestone3Label },
     { year: t.story.milestone4Year, label: t.story.milestone4Label },

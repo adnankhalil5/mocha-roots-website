@@ -62,7 +62,7 @@ Single page (`app/page.tsx`) composed of the following sections/components.
 ### 5. Café & All-Day Dining ("Experience Mokha Roots")
 
 - **Component**: `CafeDiningSection`
-- **Image**: `cafescene.jpg`
+- **Image**: `cafescene.png`
 - **Heading**: "Not just coffee. A destination."
 - **Body**:
   - "Our flagship café in Downtown Dubai overlooks the Burj Khalifa and The Dubai Fountain — a space designed for connection, creativity, and culture."
@@ -120,7 +120,7 @@ Single page (`app/page.tsx`) composed of the following sections/components.
 │   ├── ourroots.jpg
 │   ├── 2600.jpg
 │   ├── roost.jpg
-│   ├── cafescene.jpg
+│   ├── cafescene.png
 │   └── gallery/
 │       └── [gallery_images...]
 ├── src/

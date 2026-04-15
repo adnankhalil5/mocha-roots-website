@@ -72,7 +72,7 @@ export default function CafeDiningSection() {
           >
             <motion.div style={{ scale: imageScale }} className="absolute inset-0 origin-center">
               <Image
-                src="/cafescene.jpg"
+                src="/cafescene.png"
                 alt={t.cafe.imageAlt}
                 fill
                 className="object-cover"

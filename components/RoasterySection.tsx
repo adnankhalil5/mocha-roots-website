@@ -65,7 +65,7 @@ export default function RoasterySection() {
       <div className="relative h-[50vh] md:h-[65vh] overflow-hidden">
         <motion.div style={{ x: imageX }} className="absolute inset-[-3%_0] w-[106%] h-full">
           <Image
-            src="/roost.jpg"
+            src="/roots.png"
             alt={t.roastery.imageAlt}
             fill
             className="object-cover"

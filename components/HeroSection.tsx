@@ -191,7 +191,7 @@ export default function HeroSection() {
                       locale === 'ar'
                         ? '[font-family:var(--font-custom)] font-bold leading-[1.15]'
                         : 'font-serif tracking-tight'
-                    } text-white drop-shadow-[0_8px_32px_rgba(0,0,0,0.7)]`}
+                    } text-white`}
                     variants={{
                       hidden: { y: "105%", opacity: 0 },
                       visible: { y: 0, opacity: 1, transition: { duration: 0.85, ease: [0.22, 1, 0.36, 1] } },
@@ -204,7 +204,7 @@ export default function HeroSection() {
             </h1>
             <div className="overflow-hidden mt-2.5">
               <motion.span
-                className={`block text-[#D4A574] drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)] ${
+                className={`block text-[#D4A574] ${
                   locale === 'ar'
                     ? 'text-base md:text-lg font-normal [font-family:var(--font-custom)]'
                     : 'text-xs sm:text-sm md:text-sm font-light tracking-[0.38em] uppercase'

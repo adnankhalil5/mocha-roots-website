@@ -41,8 +41,11 @@ export default function FarmsSection() {
           />
         </motion.div>
         {/* Dark gradient — bottom fade into content area */}
-        <div className="absolute inset-0 bg-linear-to-b from-black/10 via-transparent to-bg-primary" />
-        <div className="absolute inset-0 bg-linear-to-t from-bg-primary via-transparent to-transparent" />
+        <div className="absolute inset-0 bg-linear-to-b from-black/10 via-transparent to-bg-primary md:to-transparent" />
+        {/* Mobile: full-height fog (original) */}
+        <div className="absolute inset-0 bg-linear-to-t from-bg-primary via-transparent to-transparent md:hidden" />
+        {/* Desktop: short bottom fade only */}
+        <div className="hidden md:block absolute bottom-0 left-0 right-0 h-[30%] bg-linear-to-t from-bg-primary to-transparent" />
 
         {/* Location badge floating on image */}
         <motion.div
