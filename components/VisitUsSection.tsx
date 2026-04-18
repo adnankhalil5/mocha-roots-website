@@ -10,7 +10,6 @@ export default function VisitUsSection() {
 
   const details = [
     { label: t.visit.locationLabel, value: t.visit.address },
-    { label: t.visit.hoursLabel, value: t.visit.hours },
     { label: t.visit.contactLabel, value: "+971 509 336 053" },
     { label: t.visit.emailLabel, value: "qusai@mokharoots.ae" },
   ];
@@ -38,10 +37,9 @@ export default function VisitUsSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
-            className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-serif leading-[0.92] tracking-tight text-white"
+            className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-serif leading-[0.92] tracking-tight text-gold"
           >
-            {t.visit.headingStart}{" "}
-            <span className="text-gold">{t.visit.headingHighlight}</span>
+            {t.visit.comingSoon}
           </motion.h2>
         </div>
 
@@ -51,7 +49,7 @@ export default function VisitUsSection() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ delay: 0.2, duration: 0.8 }}
-          className="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-0 md:divide-x md:divide-white/10 border-y border-white/10 py-8 mb-10"
+          className="grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-0 sm:divide-x sm:divide-white/10 border-y border-white/10 py-8 mb-10"
         >
           {details.map((d, i) => (
             <motion.div
@@ -63,7 +61,7 @@ export default function VisitUsSection() {
               className="md:px-8 first:ps-0 last:pe-0"
             >
               <div className="text-[9px] uppercase tracking-[0.25em] text-gold/60 mb-2">{d.label}</div>
-              <p className="text-white/75 text-sm leading-relaxed whitespace-pre-line">{d.value}</p>
+              <p className="text-white/75 text-sm leading-relaxed whitespace-pre-line wrap-break-word">{d.value}</p>
             </motion.div>
           ))}
         </motion.div>
@@ -74,13 +72,13 @@ export default function VisitUsSection() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ delay: 0.35, duration: 0.6 }}
-          className="flex items-center gap-6"
+          className="flex flex-wrap items-center gap-4 md:gap-6"
         >
           <Button
             className="bg-gold! text-[#0e0905]! hover:bg-gold-light! group"
             onClick={() =>
               window.open(
-                "https://maps.google.com/?q=Dubai+Fountain+Promenade+Burj+Khalifa+Downtown+Dubai",
+                "https://maps.google.com/?q=25.191931,55.275007",
                 "_blank"
               )
             }
@@ -88,10 +86,6 @@ export default function VisitUsSection() {
             {t.visit.cta}
             <ArrowUpRight className="w-4 h-4 ms-2 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
           </Button>
-          <div className="flex items-center gap-2">
-            <div className="w-2 h-2 rounded-full bg-[#4ade80] animate-pulse" />
-            <span className="text-white/50 text-sm">{t.visit.openNow}</span>
-          </div>
         </motion.div>
       </div>
 
@@ -106,7 +100,7 @@ export default function VisitUsSection() {
         {/* Top fade from dark section */}
         <div className="absolute top-0 left-0 right-0 h-16 bg-linear-to-b from-[#0e0905] to-transparent z-10 pointer-events-none" />
         <iframe
-          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3610.178653926922!2d55.27218771500953!3d25.197197983896188!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3e5f43348a67e24b%3A0xff45e502e1ceb7e2!2sBurj%20Khalifa!5e0!3m2!1sen!2sae!4v1625641234567!5m2!1sen!2sae"
+          src="https://maps.google.com/maps?q=25.191931,55.275007&z=17&output=embed"
           width="100%"
           height="100%"
           style={{

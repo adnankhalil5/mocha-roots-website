@@ -3,11 +3,20 @@
 import Image from "next/image";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useLanguage } from "./LanguageProvider";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export default function FarmsSection() {
   const { t } = useLanguage();
   const containerRef = useRef<HTMLElement>(null);
+  const [isDesktop, setIsDesktop] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 768px)");
+    const update = () => setIsDesktop(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -30,12 +39,15 @@ export default function FarmsSection() {
     >
       {/* Full-width top image strip — cinematic */}
       <div className="relative h-[55vh] md:h-[70vh] w-full overflow-hidden">
-        <motion.div style={{ y: imageY }} className="absolute inset-[-15%_0_0_0] h-[130%] w-full">
+        <motion.div
+          style={{ y: isDesktop ? "0%" : imageY }}
+          className="absolute inset-[-15%_0_0_0] h-[130%] w-full"
+        >
           <Image
             src="/2600.jpg"
             alt={t.farms.imageAlt}
             fill
-            className="object-cover object-center"
+            className="object-cover object-center md:object-[center_70%]"
             sizes="100vw"
             priority
           />
@@ -94,13 +106,13 @@ export default function FarmsSection() {
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-            className="flex lg:flex-col gap-8 lg:gap-0 lg:divide-y lg:divide-[#2b1810]/8"
+            className="flex flex-wrap lg:flex-col gap-x-4 gap-y-6 sm:gap-8 lg:gap-0 lg:divide-y lg:divide-[#2b1810]/8"
           >
             {stats.map((s, i) => (
-              <div key={i} className="lg:py-5 first:pt-0 last:pb-0 min-w-[110px]">
+              <div key={i} className="lg:py-5 first:pt-0 last:pb-0 min-w-0 lg:min-w-[110px] flex-1 lg:flex-none">
                 <div className="flex items-baseline gap-0.5 mb-1">
-                  <span className="text-5xl md:text-6xl font-serif text-accent leading-none">{s.value}</span>
-                  <span className="text-2xl font-serif text-gold">{s.unit}</span>
+                  <span className="text-3xl sm:text-5xl md:text-6xl font-serif text-accent leading-none">{s.value}</span>
+                  <span className="text-lg sm:text-2xl font-serif text-gold">{s.unit}</span>
                 </div>
                 <div className="text-[9px] uppercase tracking-[0.2em] text-[#2b1810]/45">{s.label}</div>
               </div>
